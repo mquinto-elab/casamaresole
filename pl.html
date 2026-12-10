@@ -351,7 +351,7 @@ footer .small{font-size:12px;opacity:.8}
 </style>
 <footer class="band"><div class="wrap">
   <div><span class="shell" aria-hidden="true"></span><h3>Casa Mare e Sole</h3><p>Apartamenty wakacyjne w Marina di Lizzano, Taranto, Apulia.</p><p class="small">CIN Cielo: IT073011C200108782 · CIN Mare: do potwierdzenia</p></div>
-  <div><b>Kontakt</b><p>WhatsApp: <a href="https://wa.me/393427460065">+39 342 746 0065</a><br>Email: <span id="ftMail"></span><br><a href="https://www.facebook.com/p/Casa-Mare-e-Sole-Salento-61571928572379/">Facebook</a></p></div>
+  <div><b>Kontakt</b><p>WhatsApp: <a href="https://wa.me/393427460065">+39 342 746 0065</a><br><span id="ftMailRow">Email: <span id="ftMail"></span><br></span><a href="https://www.facebook.com/p/Casa-Mare-e-Sole-Salento-61571928572379/">Facebook</a></p></div>
   <div><b>Strony</b><p><a href="#prenota">Ceny i dostępność</a><br><a href="#salento">Odkryj Salento</a><br><a href="#termini" data-terms>Regulamin</a></p></div>
 </div></footer>
 <a class="chat" href="https://wa.me/393427460065?text=Dzie%C5%84%20dobry%2C%20chcia%C5%82bym%20zapyta%C4%87%20o%20Casa%20Mare%20e%20Sole" aria-label="Napisz do nas na WhatsApp"><svg width="28" height="28" viewBox="0 0 24 24" fill="#fff"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Zm0 2a7 7 0 1 1-3.6 13l-.3-.2-2.7.7.7-2.6-.2-.3A7 7 0 0 1 12 5Z"/></svg></a>
@@ -374,7 +374,7 @@ footer .small{font-size:12px;opacity:.8}
 
 <script>
 {
-const CONTACT={email:"info@casamaresolesalento.it",whatsapp:"393427460065",formEndpoint:"" /* es. https://formspree.io/f/xxxx */};
+const CONTACT={email:"" /* es. nome@gmail.com: compare nel footer */,whatsapp:"393427460065",formEndpoint:"https://formspree.io/f/xkjbokdb"};
 const APTS=[
  {id:"cielo",name:"Cielo",col:"#c9d6d4",k0:"terr",photo:"cielo-soggiorno-2.jpg",guests:6,size:"parter",cin:"IT073011C200108782",beds:"2 sypialnie z łóżkiem małżeńskim i 1 sypialnia z dwoma pojedynczymi łóżkami · 2 łazienki",feats:["Grill i jadalnia na zewnątrz","Prysznic na zewnątrz","Klimatyzacja","Wi-Fi","Prywatny parking","Ekspres Nespresso","Pralka","Parasol i krzesełka plażowe"],text:"Na parterze, kilka minut od plaży Palminitello: trzy sypialnie, duży salon z jadalnią, w pełni wyposażona kuchnia z wyjściem na podwórko i dwie łazienki, jedna z prysznicem walk-in. Na zewnątrz czeka kuchnia letnia z murowanym grillem i prysznic, żeby opłukać się po plaży."},
  {id:"mare",name:"Mare",col:"#ded6c4",k0:"terr",photo:"mare-tetto-vista.jpg",guests:4,size:"77 m² · pierwsze piętro",beds:"1 sypialnia z łóżkiem małżeńskim i 1 sypialnia z dwoma pojedynczymi łóżkami · 1 łazienka",feats:["Taras na dachu","Widok na winnice i morze","Klimatyzacja","Wi-Fi 100 Mbps","Parking na podwórku lub przed domem","Ekspres Nespresso","Mikrofalówka","Pralka","Parasol i krzesełka plażowe"],text:"Na pierwszym piętrze, w marynistycznym stylu: sypialnia z rybkami, sypialnia w niebieskie paski, niebieska kuchnia z majoliką, błękitna łazienka z dużym prysznicem. Umeblowany taras, a na dachu jadalnia z widokiem na winnice i morze: idealna na poranną kawę i kieliszek wina o zachodzie słońca."},
@@ -413,7 +413,7 @@ const parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
 const pln=n=>n===1?"noc":(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?"noce":"nocy";
 const eur=n=>n.toLocaleString("pl-PL")+" €";
 const seasonOf=d=>SEASONS.find(s=>s.test(d.getMonth()+1,d.getDate()));
-$("#ftMail").textContent=CONTACT.email;
+if(CONTACT.email)$("#ftMail").textContent=CONTACT.email;else $("#ftMailRow").remove();
 
 /* header */
 const top=$("#top"),menu=$("#menu"),burger=$("#burger");
@@ -494,8 +494,8 @@ $("#req").addEventListener("submit",async e=>{e.preventDefault();const err=$("#f
  if(!name||!/^\S+@\S+\.\S+$/.test(mail)){err.textContent="Podaj imię i poprawny adres e-mail.";return}
  err.textContent="";const a=APTS.find(x=>x.id===cApt);
  const txt=`Zapytanie Casa Mare e Sole (PL)\nApartament: ${a.name}\nDaty: ${selIn.toLocaleDateString("pl-PL")} – ${selOut.toLocaleDateString("pl-PL")}\nGoście: ${$("#fGuests").value}\nImię: ${name}\nE-mail: ${mail}\nTelefon: ${$("#fTel").value}\nWiadomość: ${$("#fMsg").value}`;
- if(CONTACT.formEndpoint){try{const r=await fetch(CONTACT.formEndpoint,{method:"POST",headers:{Accept:"application/json","Content-Type":"application/json"},body:JSON.stringify({message:txt,email:mail})});if(r.ok){ok.textContent="Dziękujemy! Otrzymaliśmy Twoje zapytanie i odpowiemy w ciągu 24 godzin.";ok.classList.add("show");return}}catch(x){}}
- ok.innerHTML=`Zapytanie gotowe. Wyślij je jednym kliknięciem: <a href="https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(txt)}">przez WhatsApp</a> albo <a href="mailto:${CONTACT.email}?subject=${encodeURIComponent("Zapytanie o dostępność – "+a.name)}&body=${encodeURIComponent(txt)}">e-mailem</a> (${esc(CONTACT.email)}).`;ok.classList.add("show")});
+ if(CONTACT.formEndpoint){const btn=e.target.querySelector('[type="submit"]'),bt=btn.textContent;btn.disabled=true;btn.textContent="Wysyłanie…";const d1=selIn.toLocaleDateString("it-IT"),d2=selOut.toLocaleDateString("it-IT");try{const r=await fetch(CONTACT.formEndpoint,{method:"POST",headers:{Accept:"application/json","Content-Type":"application/json"},body:JSON.stringify({_subject:`Zapytanie (PL): ${a.name} ${d1} – ${d2} – ${name}`,Appartamento:a.name,Arrivo:d1,Partenza:d2,Ospiti:$("#fGuests").value,Nome:name,email:mail,Telefono:$("#fTel").value,Messaggio:$("#fMsg").value,Lingua:"PL"})});btn.disabled=false;btn.textContent=bt;if(r.ok){ok.textContent="Dziękujemy! Otrzymaliśmy Twoje zapytanie i odpowiemy w ciągu 24 godzin.";ok.classList.add("show");return}}catch(x){btn.disabled=false;btn.textContent=bt}}
+ ok.innerHTML=`Nie udało się wysłać zapytania. Wyślij je jednym kliknięciem: <a href="https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(txt)}">przez WhatsApp</a>${CONTACT.email?` albo <a href="mailto:${CONTACT.email}?subject=${encodeURIComponent("Zapytanie o dostępność – "+a.name)}&body=${encodeURIComponent(txt)}">e-mailem</a> (${esc(CONTACT.email)})`:""}.`;ok.classList.add("show")});
 
 /* blog */
 $("#posts").innerHTML=POSTS.map((p,i)=>`<button class="post" data-p="${i}"><div class="pic" style="background:${p.c}">${p.img?`<img src="${p.img}" alt="" loading="lazy">`:`<svg viewBox="0 0 100 100" aria-hidden="true">${p.ic}</svg>`}</div><span class="meta">${p.m}</span><h3>${esc(p.t)}</h3><p>${esc(p.ex)}</p></button>`).join("");
