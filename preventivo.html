@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Preventivo · Casa Mare e Sole</title>
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+:root{--ink:#4f4640;--soft:#857a72;--sea:#8f8971;--sage:#a8a28c;--sand:#f6f3ec;--line:#e6e0d4}
+*{box-sizing:border-box}
+body{margin:0;background:#ece8df;color:var(--ink);font:300 15px/1.6 Montserrat,system-ui,sans-serif}
+.app{display:grid;grid-template-columns:360px 1fr;gap:28px;max-width:1260px;margin:auto;padding:24px}
+.panel{background:#fff;padding:22px;border:1px solid var(--line);align-self:start;position:sticky;top:16px}
+.panel h1{font:500 20px "Cormorant Garamond",serif;letter-spacing:.14em;text-transform:uppercase;margin:0 0 4px}
+.panel p.hint{font-size:12px;color:var(--soft);margin:0 0 16px}
+label{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);margin:12px 0 4px}
+input,select,textarea{width:100%;font:400 14px Montserrat,sans-serif;padding:9px 10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+textarea{min-height:60px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btns{display:grid;gap:8px;margin-top:18px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;border:1px solid var(--sea);background:var(--sea);color:#fff;font:500 12px Montserrat,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;text-decoration:none}
+.btn.ghost{background:#fff;color:var(--ink)}
+.warn{background:#fff4e5;border-left:3px solid #e0a040;padding:8px 10px;font-size:12px;margin-top:12px;display:none}
+.warn.show{display:block}
+.copied{font-size:12px;color:#2c7a4b;min-height:18px}
+/* ===== documento ===== */
+.doc{background:#fff;width:794px;min-height:1123px;margin:0 auto;padding:44px 56px 0;display:flex;flex-direction:column;box-shadow:0 8px 30px rgba(0,0,0,.12);position:relative}
+.dh{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--sage);padding-bottom:18px}
+.brand{display:flex;align-items:center;gap:14px}
+.brand img{width:62px;height:auto}
+.brand b{display:block;font:400 22px "Cormorant Garamond",serif;letter-spacing:.24em}
+.brand span{font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--soft)}
+.meta{text-align:right;font-size:11px;color:var(--soft);line-height:1.7}
+.meta strong{display:block;font:400 20px "Cormorant Garamond",serif;letter-spacing:.16em;text-transform:uppercase;color:var(--ink)}
+.hello{margin:20px 0 14px;font-size:13.5px}
+.hello h2{font:400 24px "Cormorant Garamond",serif;letter-spacing:.08em;margin:0 0 6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:12px}
+.box{background:var(--sand);padding:12px 16px}
+.box h3{font:500 11px Montserrat,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--soft);margin:0 0 6px}
+.box p{margin:0;font-size:13px;line-height:1.7}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 4px}
+th{font:500 10px Montserrat,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);text-align:left;border-bottom:1px solid var(--ink);padding:8px 6px}
+td{padding:6px 6px;border-bottom:1px solid var(--line)}
+.n{text-align:right;white-space:nowrap}
+tr.tot td{border-bottom:0;font-weight:500;font-size:15px;padding-top:12px}
+tr.disc td{color:#2c7a4b}
+.pay{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0}
+.payc{border:1px solid var(--sage);padding:12px 16px}
+.payc h3{font:500 11px Montserrat,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);margin:0 0 4px}
+.payc .amt{font:400 26px "Cormorant Garamond",serif;margin:0 0 6px}
+.payc p{font-size:12px;margin:0 0 10px;color:var(--soft)}
+.payc a{display:inline-block;background:var(--sea);color:#fff;text-decoration:none;font:500 11px Montserrat,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:8px 14px}
+.incl{font-size:12px;columns:2;padding-left:16px;margin:4px 0 2px}
+.terms{font-size:11px;color:var(--soft);line-height:1.6}
+.terms b{color:var(--ink);font-weight:500}
+.note{font-size:12.5px;background:var(--sand);padding:10px 14px;margin:0 0 14px;white-space:pre-wrap}
+.df{margin-top:auto;border-top:1px solid var(--line);padding:10px 0 26px;font-size:9.5px;color:var(--soft);display:flex;justify-content:space-between;gap:12px}
+@media(max-width:1100px){.app{grid-template-columns:1fr}.panel{position:static}.docwrap{overflow-x:auto}}
+@media print{body{background:#fff}.panel{display:none}.app{display:block;padding:0}.doc{box-shadow:none;margin:0}}
+</style>
+</head>
+<body>
+<div class="app">
+<form class="panel" id="f" onsubmit="return false">
+  <h1>Preventivo</h1>
+  <p class="hint">Compila o apri il link dalla richiesta: i dati si riempiono da soli. Il documento a destra si aggiorna subito.</p>
+  <label>Lingua del documento</label>
+  <select id="lang"><option value="it">Italiano</option><option value="pl">Polski</option><option value="en">English</option></select>
+  <label>Nome ospite</label><input id="name" autocomplete="off">
+  <div class="row"><div><label>Email</label><input id="email" type="email"></div><div><label>Telefono</label><input id="tel"></div></div>
+  <label>Appartamento</label>
+  <select id="apt"><option value="cielo">Cielo (max 8)</option><option value="mare">Mare (max 5)</option><option value="both">Mare + Cielo (max 13)</option></select>
+  <div class="row"><div><label>Arrivo</label><input id="in" type="date"></div><div><label>Partenza</label><input id="out" type="date"></div></div>
+  <div class="row"><div><label>Ospiti</label><input id="guests" type="number" min="1" max="13" value="2"></div><div><label>Sconto %</label><input id="disc" type="number" min="0" max="50" value="0"></div></div>
+  <label>Totale manuale € (opzionale)</label><input id="manual" type="number" min="0" placeholder="lascia vuoto = calcolo automatico">
+  <label>Nota per l'ospite (opzionale)</label><textarea id="note"></textarea>
+  <div class="warn" id="warn"></div>
+  <div class="btns">
+    <button class="btn" type="button" id="pdf">Scarica PDF</button>
+    <button class="btn ghost" type="button" id="copy">Copia messaggio</button>
+    <a class="btn ghost" id="wa" target="_blank" rel="noopener">Apri WhatsApp</a>
+    <a class="btn ghost" id="mail">Apri email</a>
+  </div>
+  <div class="copied" id="copied"></div>
+</form>
+
+<div class="docwrap"><div class="doc" id="doc"></div></div>
+</div>
+
+<script>
+const LINK_ACCONTO="https://buy.stripe.com/cNi14g0oB0mz5a08wP4Ni00";
+const LINK_DEPOSITO="https://buy.stripe.com/aFa28k8V74CPgSI9AT4Ni01";
+const DEPOSIT=300;
+const CIN={cielo:"Cielo · CIN IT073011C200103337 · CIS TA07301191000060277",mare:"Mare · CIN IT073011C200103338 · CIS TA07301191000060278"};
+const MAXG={cielo:8,mare:5,both:13};
+// prezzi per notte (prenotazione diretta) – aggiornare insieme al sito
+const SEASONS=[
+ {m:5,from:1,to:31,p:{cielo:120,mare:100},min:2,k:"may"},
+ {m:6,from:1,to:30,p:{cielo:150,mare:130},min:2,k:"jun"},
+ {m:7,from:1,to:15,p:{cielo:220,mare:200},min:2,k:"jul1"},
+ {m:7,from:16,to:31,p:{cielo:260,mare:220},min:5,k:"jul2"},
+ {m:8,from:1,to:31,p:{cielo:280,mare:250},min:5,k:"aug"},
+ {m:9,from:1,to:30,p:{cielo:140,mare:120},min:2,k:"sep"}];
+const T={
+ it:{doc:"Preventivo",no:"N.",issued:"Data",valid:"Valido fino al",hi:n=>`Gentile ${n||"ospite"},`,intro:"grazie per averci scritto! Ecco il preventivo per il tuo soggiorno a Casa Mare e Sole, a 300 metri dal mare di Marina di Lizzano.",
+  stay:"Il soggiorno",guest:"Ospite",apt:"Appartamento",arr:"Arrivo",dep:"Partenza",nights:"Notti",gs:"Ospiti",
+  period:"Periodo",price:"Prezzo/notte",amount:"Importo",nn:n=>n===1?"notte":"notti",sub:"Subtotale",discount:"Sconto",total:"Totale soggiorno",
+  seasons:{may:"Maggio",jun:"Giugno",jul1:"Inizio luglio",jul2:"Fine luglio",aug:"Agosto",sep:"Settembre",off:"Fuori stagione"},
+  incl:"Incluso nel prezzo",inclList:["Pulizia finale","Biancheria da letto e da bagno","Aria condizionata e Wi-Fi","Parcheggio privato","Ombrellone e sedie da spiaggia","Macchina Nespresso"],
+  acc:"Acconto 50%",accP:"Per confermare la prenotazione. Pagamento sicuro con carta (Stripe): inserisci l'importo indicato.",accB:"Paga l'acconto",
+  dep2:"Deposito cauzionale",depP:"Da versare prima dell'arrivo. Restituito per intero entro 5 giorni dalla partenza.",depB:"Versa il deposito",
+  bal:"Saldo all'arrivo",termsT:"Condizioni",terms:["<b>Saldo:</b> il restante 50% si paga all'arrivo, anche in contanti.","<b>Tassa di soggiorno:</b> non inclusa, si paga in contanti il giorno dell'arrivo.","<b>Cancellazione gratuita</b> fino a 20 giorni prima dell'arrivo: ti restituiamo l'intero acconto.","<b>Check-in</b> dalle 15:00, <b>check-out</b> entro le 10:00.","La prenotazione è confermata alla ricezione dell'acconto. Le date restano disponibili fino alla data di validità del preventivo."],
+  sign:"A presto,<br>Davide e Magda",apts:{cielo:"Cielo – piano terra",mare:"Mare – primo piano",both:"Mare + Cielo"},
+  msg:(o)=>`Ciao ${o.name||""}! Grazie per la richiesta 🌊\nEcco il preventivo per ${o.apt}, dal ${o.d1} al ${o.d2} (${o.n} ${o.nn}, ${o.g} ospiti): totale ${o.tot}.\n\nPer confermare: acconto del 50% (${o.acc}) 👉 ${LINK_ACCONTO}\nPrima dell'arrivo: deposito cauzionale ${o.dep}, restituito entro 5 giorni dalla partenza 👉 ${LINK_DEPOSITO}\nIl saldo si paga all'arrivo, anche in contanti. Cancellazione gratuita fino a 20 giorni prima.\n\nTi allego il preventivo in PDF. A presto! Davide e Magda`,
+  subj:o=>`Preventivo Casa Mare e Sole – ${o.apt}, ${o.d1} – ${o.d2}`,
+  warnMin:(n,m)=>`Attenzione: ${n} notti, ma in questo periodo il soggiorno minimo è di ${m} notti.`,warnG:m=>`Attenzione: troppi ospiti per questo appartamento (max ${m}).`,warnOff:"Alcune notti sono fuori stagione (nessun prezzo nel listino): inserisci il totale manuale.",copied:"Messaggio copiato ✔",locale:"it-IT"},
+ pl:{doc:"Oferta",no:"Nr",issued:"Data",valid:"Ważna do",hi:n=>`${n?("Dzień dobry "+n):"Dzień dobry"},`,intro:"dziękujemy za wiadomość! Oto oferta na Twój pobyt w Casa Mare e Sole, 300 metrów od morza w Marina di Lizzano.",
+  stay:"Pobyt",guest:"Gość",apt:"Apartament",arr:"Przyjazd",dep:"Wyjazd",nights:"Noce",gs:"Goście",
+  period:"Okres",price:"Cena/noc",amount:"Kwota",nn:n=>n===1?"noc":(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?"noce":"nocy",sub:"Suma częściowa",discount:"Rabat",total:"Razem za pobyt",
+  seasons:{may:"Maj",jun:"Czerwiec",jul1:"Początek lipca",jul2:"Koniec lipca",aug:"Sierpień",sep:"Wrzesień",off:"Poza sezonem"},
+  incl:"W cenie",inclList:["Sprzątanie końcowe","Pościel i ręczniki","Klimatyzacja i Wi-Fi","Prywatny parking","Parasol i krzesełka plażowe","Ekspres Nespresso"],
+  acc:"Zaliczka 50%",accP:"Aby potwierdzić rezerwację. Bezpieczna płatność kartą (Stripe): wpisz podaną kwotę.",accB:"Zapłać zaliczkę",
+  dep2:"Kaucja",depP:"Do wpłaty przed przyjazdem. Zwracana w całości w ciągu 5 dni od wyjazdu.",depB:"Wpłać kaucję",
+  bal:"Reszta przy przyjeździe",termsT:"Warunki",terms:["<b>Reszta:</b> pozostałe 50% płaci się przy przyjeździe, także gotówką.","<b>Opłata turystyczna:</b> nie jest wliczona, płaci się ją gotówką w dniu przyjazdu.","<b>Bezpłatna anulacja</b> do 20 dni przed przyjazdem: zwracamy całą zaliczkę.","<b>Zameldowanie</b> od 15:00, <b>wymeldowanie</b> do 10:00.","Rezerwacja jest potwierdzona po otrzymaniu zaliczki. Termin trzymamy do daty ważności oferty."],
+  sign:"Do zobaczenia,<br>Davide i Magda",apts:{cielo:"Cielo – parter",mare:"Mare – pierwsze piętro",both:"Mare + Cielo"},
+  msg:(o)=>`Cześć ${o.name||""}! Dziękujemy za zapytanie 🌊\nOto oferta na ${o.apt}, od ${o.d1} do ${o.d2} (${o.n} ${o.nn}, ${o.g} os.): razem ${o.tot}.\n\nAby potwierdzić: zaliczka 50% (${o.acc}) 👉 ${LINK_ACCONTO}\nPrzed przyjazdem: kaucja ${o.dep}, zwracana w ciągu 5 dni od wyjazdu 👉 ${LINK_DEPOSITO}\nResztę płacisz na miejscu, także gotówką. Bezpłatna anulacja do 20 dni przed przyjazdem.\n\nW załączniku oferta w PDF. Do zobaczenia! Davide i Magda`,
+  subj:o=>`Oferta Casa Mare e Sole – ${o.apt}, ${o.d1} – ${o.d2}`,
+  warnMin:(n,m)=>`Uwaga: ${n} nocy, a w tym okresie minimalny pobyt to ${m} nocy.`,warnG:m=>`Uwaga: za dużo gości dla tego apartamentu (max ${m}).`,warnOff:"Część nocy jest poza sezonem (brak ceny w cenniku): wpisz totale manuale.",copied:"Wiadomość skopiowana ✔",locale:"pl-PL"},
+ en:{doc:"Quote",no:"No.",issued:"Date",valid:"Valid until",hi:n=>`Dear ${n||"guest"},`,intro:"thank you for your message! Here is the quote for your stay at Casa Mare e Sole, 300 metres from the sea in Marina di Lizzano.",
+  stay:"Your stay",guest:"Guest",apt:"Apartment",arr:"Arrival",dep:"Departure",nights:"Nights",gs:"Guests",
+  period:"Period",price:"Price/night",amount:"Amount",nn:n=>n===1?"night":"nights",sub:"Subtotal",discount:"Discount",total:"Total stay",
+  seasons:{may:"May",jun:"June",jul1:"Early July",jul2:"Late July",aug:"August",sep:"September",off:"Off season"},
+  incl:"Included in the price",inclList:["Final cleaning","Bed linen and towels","Air conditioning and Wi-Fi","Private parking","Beach umbrella and chairs","Nespresso machine"],
+  acc:"50% advance payment",accP:"To confirm the booking. Secure card payment (Stripe): enter the amount shown.",accB:"Pay the advance",
+  dep2:"Security deposit",depP:"To be paid before arrival. Refunded in full within 5 days of departure.",depB:"Pay the deposit",
+  bal:"Balance on arrival",termsT:"Terms",terms:["<b>Balance:</b> the remaining 50% is paid on arrival, cash accepted.","<b>Tourist tax:</b> not included, paid in cash on the day of arrival.","<b>Free cancellation</b> up to 20 days before arrival: we refund the full advance payment.","<b>Check-in</b> from 3 pm, <b>check-out</b> by 10 am.","The booking is confirmed once the advance payment is received. We hold the dates until the quote's expiry date."],
+  sign:"See you soon,<br>Davide and Magda",apts:{cielo:"Cielo – ground floor",mare:"Mare – first floor",both:"Mare + Cielo"},
+  msg:(o)=>`Hi ${o.name||""}! Thank you for your enquiry 🌊\nHere is the quote for ${o.apt}, from ${o.d1} to ${o.d2} (${o.n} ${o.nn}, ${o.g} guests): total ${o.tot}.\n\nTo confirm: 50% advance (${o.acc}) 👉 ${LINK_ACCONTO}\nBefore arrival: ${o.dep} security deposit, refunded within 5 days of departure 👉 ${LINK_DEPOSITO}\nThe balance is paid on arrival, cash accepted. Free cancellation up to 20 days before arrival.\n\nPlease find the quote attached as a PDF. See you soon! Davide and Magda`,
+  subj:o=>`Quote Casa Mare e Sole – ${o.apt}, ${o.d1} – ${o.d2}`,
+  warnMin:(n,m)=>`Note: ${n} nights, but the minimum stay in this period is ${m} nights.`,warnG:m=>`Note: too many guests for this apartment (max ${m}).`,warnOff:"Some nights are off season (no price list): enter a manual total.",copied:"Message copied ✔",locale:"en-GB"}};
+const $=s=>document.querySelector(s);
+const parse=s=>{if(!s)return null;const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const seasonOf=d=>SEASONS.find(s=>s.m===d.getMonth()+1&&d.getDate()>=s.from&&d.getDate()<=s.to);
+const priceOf=(s,a)=>a==="both"?s.p.cielo+s.p.mare:s.p[a];
+// prefill from URL
+const q=new URLSearchParams(location.search);
+const map={apt:"apt",in:"in",out:"out",g:"guests",n:"name",e:"email",t:"tel",l:"lang"};
+for(const[k,id]of Object.entries(map))if(q.get(k))$("#"+id).value=q.get(k);
+if(!$("#in").value){const d=new Date();d.setDate(d.getDate()+30);$("#in").value=iso(d);d.setDate(d.getDate()+7);$("#out").value=iso(d)}
+const today=new Date();const qno=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}${String(today.getDate()).padStart(2,"0")}-${String(today.getHours()).padStart(2,"0")}${String(today.getMinutes()).padStart(2,"0")}`;
+let state={};
+function render(){
+ const L=T[$("#lang").value],apt=$("#apt").value,a=parse($("#in").value),b=parse($("#out").value),g=+$("#guests").value||1,disc=Math.max(0,+$("#disc").value||0),manual=$("#manual").value;
+ document.documentElement.lang=$("#lang").value;
+ const fmt=d=>d?d.toLocaleDateString(L.locale,{weekday:"short",day:"numeric",month:"long",year:"numeric"}):"—";
+ const fmtS=d=>d?d.toLocaleDateString(L.locale,{day:"2-digit",month:"2-digit",year:"numeric"}):"";
+ const eur=n=>new Intl.NumberFormat(L.locale,{style:"currency",currency:"EUR",maximumFractionDigits:n%1?2:0}).format(n);
+ let rows=[],nights=0,sub=0,minN=0,off=false;
+ if(a&&b&&b>a){for(let d=new Date(a);d<b;d.setDate(d.getDate()+1)){nights++;const s=seasonOf(d);if(!s){off=true;const r=rows.find(r=>r.k==="off");r?r.n++:rows.push({k:"off",n:1,p:0});continue}minN=Math.max(minN,s.min);const p=priceOf(s,apt);const r=rows.find(r=>r.k===s.k&&r.p===p);r?r.n++:rows.push({k:s.k,n:1,p});sub+=p}}
+ const discAmt=Math.round(sub*disc/100);let tot=sub-discAmt;if(manual!=="")tot=+manual;
+ const acc=Math.round(tot/2);
+ const warn=[];if(nights&&minN&&nights<minN)warn.push(L.warnMin(nights,minN));if(g>MAXG[apt])warn.push(L.warnG(MAXG[apt]));if(off&&manual==="")warn.push(L.warnOff);
+ $("#warn").innerHTML=warn.join("<br>");$("#warn").classList.toggle("show",warn.length>0);
+ const valid=new Date();valid.setDate(valid.getDate()+3);
+ const name=$("#name").value.trim(),note=$("#note").value.trim();
+ const cin=apt==="both"?CIN.cielo+"<br>"+CIN.mare:CIN[apt];
+ $("#doc").innerHTML=`
+ <div class="dh"><div class="brand"><img src="logo-shell.png" alt=""><div><b>CASA MARE E SOLE</b><span>Marina di Lizzano · Salento</span></div></div>
+ <div class="meta"><strong>${L.doc}</strong>${L.no} ${qno}<br>${L.issued}: ${fmtS(new Date())}<br>${L.valid}: ${fmtS(valid)}</div></div>
+ <div class="hello"><h2>${esc(L.hi(name))}</h2>${L.intro}</div>
+ ${note?`<div class="note">${esc(note)}</div>`:""}
+ <div class="grid2">
+  <div class="box"><h3>${L.stay}</h3><p><b>${L.apts[apt]}</b><br>${L.arr}: ${fmt(a)}<br>${L.dep}: ${fmt(b)}<br>${L.nights}: ${nights} · ${L.gs}: ${g}</p></div>
+  <div class="box"><h3>${L.guest}</h3><p><b>${esc(name)||"—"}</b>${$("#email").value?"<br>"+esc($("#email").value):""}${$("#tel").value?"<br>"+esc($("#tel").value):""}</p></div>
+ </div>
+ <table><thead><tr><th>${L.period}</th><th>${L.nights}</th><th class="n">${L.price}</th><th class="n">${L.amount}</th></tr></thead><tbody>
+ ${rows.map(r=>`<tr><td>${L.seasons[r.k]}</td><td>${r.n} ${L.nn(r.n)}</td><td class="n">${r.p?eur(r.p):"—"}</td><td class="n">${r.p?eur(r.p*r.n):"—"}</td></tr>`).join("")}
+ ${disc&&manual===""?`<tr><td colspan="3">${L.sub}</td><td class="n">${eur(sub)}</td></tr><tr class="disc"><td colspan="3">${L.discount} ${disc}%</td><td class="n">−${eur(discAmt)}</td></tr>`:""}
+ <tr class="tot"><td colspan="3">${L.total}</td><td class="n">${eur(tot)}</td></tr></tbody></table>
+ <div class="pay">
+  <div class="payc"><h3>${L.acc}</h3><div class="amt">${eur(acc)}</div><p>${L.accP}</p><a href="${LINK_ACCONTO}">${L.accB}</a></div>
+  <div class="payc"><h3>${L.dep2}</h3><div class="amt">${eur(DEPOSIT)}</div><p>${L.depP}</p><a href="${LINK_DEPOSITO}">${L.depB}</a></div>
+ </div>
+ <div class="box" style="margin-bottom:14px"><h3>${L.incl}</h3><ul class="incl">${L.inclList.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+ <div class="terms"><b style="letter-spacing:.14em;text-transform:uppercase;font-size:10.5px">${L.termsT}</b><br>${L.bal}: ${eur(tot-acc)}<br>${L.terms.join("<br>")}</div>
+ <p style="margin:14px 0 10px;font:400 18px 'Cormorant Garamond',serif">${L.sign}</p>
+ <div class="df"><span>Casa Mare e Sole · Corso Italia 23, 74020 Marina di Lizzano (TA)<br>WhatsApp +39 352 046 0488 · casamareesolesalento@gmail.com · casamaresolesalento.it</span><span style="text-align:right">${cin}</span></div>`;
+ state={L,name,apt:L.apts[apt].split(" – ")[0],d1:fmtS(a),d2:fmtS(b),n:nights,nn:L.nn(nights),g,tot:eur(tot),acc:eur(acc),dep:eur(DEPOSIT),fileDate:a?iso(a):""};
+ const msg=L.msg(state),tel=$("#tel").value.replace(/[^\d]/g,"");
+ $("#wa").href="https://wa.me/"+(tel?(tel.length<=10?"39"+tel:tel):"")+"?text="+encodeURIComponent(msg);
+ $("#mail").href=`mailto:${encodeURIComponent($("#email").value)}?subject=${encodeURIComponent(L.subj(state))}&body=${encodeURIComponent(msg)}`;
+}
+$("#f").addEventListener("input",render);render();
+$("#copy").onclick=async()=>{try{await navigator.clipboard.writeText(state.L.msg(state));$("#copied").textContent=state.L.copied}catch(e){$("#copied").textContent="—"}};
+$("#pdf").onclick=()=>{const fn=`${state.L.doc}_CasaMareESole_${(state.name||"ospite").replace(/[^\p{L}\d]+/gu,"_")}_${state.fileDate}.pdf`;
+ if(window.html2pdf){html2pdf().set({margin:0,filename:fn,image:{type:"jpeg",quality:.96},html2canvas:{scale:2,useCORS:true},pagebreak:{mode:[]},jsPDF:{unit:"px",format:[794,Math.max(1123,$("#doc").scrollHeight+4)],orientation:"portrait",hotfixes:["px_scaling"]},enableLinks:true}).from($("#doc")).save()}else window.print()};
+</script>
+</body>
+</html>
