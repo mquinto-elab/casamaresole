@@ -213,7 +213,7 @@ dialog::backdrop{background:rgba(20,18,15,.88)}
 .days .wd{font-size:12px;color:var(--soft)}
 .d{height:40px;border:0;background:var(--sea2);color:var(--ink);font:400 14px Montserrat,sans-serif;cursor:pointer;padding:0}
 .d.busy{background:repeating-linear-gradient(135deg,var(--line) 0 4px,transparent 4px 8px);color:var(--soft);cursor:not-allowed;text-decoration:line-through}
-.d.past{opacity:.35;cursor:default}
+.d.past{opacity:.35;cursor:default} .d.short{opacity:.35;cursor:not-allowed}
 .d.sel{background:var(--sea);color:#fff}.d.in{background:color-mix(in srgb,var(--sea) 30%,var(--sea2))}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--soft);margin-top:12px}
 .legend i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px}
@@ -247,7 +247,7 @@ form.req input,form.req select,form.req textarea{font:300 16px Montserrat,sans-s
       <p class="hint" id="cHint"></p>
       <div class="months" id="cMonths"></div>
       <div class="legend"><span><i style="background:var(--sea2)"></i>Available</span><span><i style="background:repeating-linear-gradient(135deg,var(--line) 0 3px,transparent 3px 6px)"></i>Booked</span><span><i style="background:var(--sea)"></i>Your dates</span></div>
-      <p class="note">Sample calendar. Cielo prices are indicative, to be confirmed.</p>
+      <p class="note">Minimum stay: 2 nights in May, June, 1–15 July and September; 5 nights from 16 July to 31 August.</p>
     </div>
     <form class="req" id="req" novalidate>
       <div class="dates" id="fDates"></div>
@@ -460,11 +460,11 @@ $("#pBody").innerHTML=SEASONS.map(s=>`<tr><td><b>${s.name}</b></td><td>${s.dates
 const today=new Date();today.setHours(0,0,0,0);
 const m0=today.getMonth()+1;let cApt=APTS[0].id,view=(m0>=5&&m0<=9)?new Date(today.getFullYear(),today.getMonth(),1):new Date(today.getFullYear()+(m0>=10?1:0),4,1),selIn=null,selOut=null;
 const isBusy=(apt,d)=>!seasonOf(d)||(apt==="both"?["cielo","mare"]:[apt]).some(x=>(BUSY[x]||[]).some(([a,b])=>d>=parse(a)&&d<parse(b)));
-const rangeFree=(apt,a,b)=>{for(let d=new Date(a);d<b;d.setDate(d.getDate()+1))if(isBusy(apt,d))return false;return true};
+const minAt=d=>{const s=seasonOf(d);return s?s.min:1};const rangeFree=(apt,a,b)=>{for(let d=new Date(a);d<b;d.setDate(d.getDate()+1))if(isBusy(apt,d))return false;return true};
 const WD=["Mo","Tu","We","Th","Fr","Sa","Su"];
 const drawMonth=m=>{const y=m.getFullYear(),mo=m.getMonth(),first=(new Date(y,mo,1).getDay()+6)%7,n=new Date(y,mo+1,0).getDate();
  let h=`<div class="month"><h4>${m.toLocaleDateString("en-GB",{month:"long",year:"numeric"})}</h4><div class="days">${WD.map(w=>`<span class="wd">${w}</span>`).join("")}`+"<span></span>".repeat(first);
- for(let i=1;i<=n;i++){const d=new Date(y,mo,i),k=iso(d);let c="d";if(d<today)c+=" past";else if(isBusy(cApt,d))c+=" busy";
+ for(let i=1;i<=n;i++){const d=new Date(y,mo,i),k=iso(d);let c="d";if(d<today)c+=" past";else if(isBusy(cApt,d))c+=" busy";else if(selIn&&!selOut&&d>selIn&&Math.round((d-selIn)/864e5)<minAt(selIn))c+=" short";
   if(selIn&&k===iso(selIn)||selOut&&k===iso(selOut))c+=" sel";else if(selIn&&selOut&&d>selIn&&d<selOut)c+=" in";
   h+=`<button type="button" class="${c}" data-d="${k}" aria-label="${d.toLocaleDateString("en-GB")}">${i}</button>`}
  return h+"</div></div>"};
@@ -477,12 +477,12 @@ $("#bApt").addEventListener("change",e=>fillG(e.target.value));
 const drawCal=()=>{$("#cApt").innerHTML=APTX.map(a=>`<button type="button" class="chip" data-a="${a.id}" aria-pressed="${cApt===a.id}">${esc(a.name)}</button>`).join("");
  $("#cMonths").innerHTML=drawMonth(view)+drawMonth(new Date(view.getFullYear(),view.getMonth()+1,1));$("#cPrev").disabled=view<=new Date(today.getFullYear(),today.getMonth(),1)};
 const estimate=()=>{const e=$("#est");if(!selIn||!selOut){e.textContent="Choose your dates to see the estimated price.";return}
- const nights=Math.round((selOut-selIn)/864e5);let tot=0,minN=0;for(let d=new Date(selIn);d<selOut;d.setDate(d.getDate()+1)){const s=seasonOf(d);tot+=priceOf(s,cApt);minN=Math.max(minN,s.min)}
- const a=APTX.find(x=>x.id===cApt);e.innerHTML=`<strong>${eur(tot)}</strong>${nights} nights in ${esc(a.name)}, final cleaning and linen included. Tourist tax not included (cash on arrival). Price confirmed in our reply.`+(nights<minN?`<br><b>Note:</b> the minimum stay in this period is ${minN} nights.`:"")+(!rangeFree(cApt,selIn,selOut)?`<br><b>Note:</b> some nights are already booked.`:"")};
+ const nights=Math.round((selOut-selIn)/864e5);let tot=0,minN=minAt(selIn);for(let d=new Date(selIn);d<selOut;d.setDate(d.getDate()+1)){const s=seasonOf(d);tot+=priceOf(s,cApt);}
+ const a=APTX.find(x=>x.id===cApt);e.innerHTML=`<strong>${eur(tot)}</strong>${nights} ${nights===1?"night":"nights"} in ${esc(a.name)}, final cleaning and linen included. Tourist tax not included (cash on arrival). Price confirmed in our reply.`+(nights<minN?`<br><b>Note:</b> the minimum stay in this period is ${minN} nights.`:"")+(!rangeFree(cApt,selIn,selOut)?`<br><b>Note:</b> some nights are already booked.`:"")};
 const fmt=d=>d?d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}):"—";
 const sync=()=>{$("#fDates").innerHTML=`<div><small>Arrival</small><b>${fmt(selIn)}</b></div><div><small>Departure</small><b>${fmt(selOut)}</b></div>`;$("#cHint").textContent=!selIn?"1. Click your arrival day · 2. Click your departure day":!selOut?"Now click your departure day":"Dates chosen. Click another day to start again.";$("#fApt").value=cApt;$("#bApt").value=cApt;fillG(cApt);estimate();drawCal()};
 $("#cMonths").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b||b.classList.contains("past"))return;const d=parse(b.dataset.d);
- if(!selIn||selOut||d<=selIn){if(isBusy(cApt,d))return;selIn=d;selOut=null}else{if(!rangeFree(cApt,selIn,d)){$("#fErr").textContent="Some nights in this period are booked: try other dates.";return}selOut=d}$("#fErr").textContent="";sync()});
+ if(!selIn||selOut||d<=selIn){if(isBusy(cApt,d))return;selIn=d;selOut=null}else{if(!rangeFree(cApt,selIn,d)){$("#fErr").textContent="Some nights in this period are booked: try other dates.";return}{const m=minAt(selIn);if(Math.round((d-selIn)/864e5)<m){$("#fErr").textContent="The minimum stay in this period is "+m+" nights: choose a departure at least "+m+" nights after arrival.";return}}selOut=d}$("#fErr").textContent="";sync()});
 $("#cApt").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b){cApt=b.dataset.a;sync()}});
 $("#cPrev").onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);drawCal()};
 $("#cNext").onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);drawCal()};
@@ -492,7 +492,7 @@ $("#bar").addEventListener("submit",e=>{e.preventDefault();cApt=$("#bApt").value
 sync();
 $("#req").addEventListener("submit",async e=>{e.preventDefault();const err=$("#fErr"),ok=$("#ok");ok.classList.remove("show");
  const name=$("#fName").value.trim(),mail=$("#fMail").value.trim();
- if(!selIn||!selOut){err.textContent="Choose your arrival and departure dates in the calendar.";return}
+ if(!selIn||!selOut){err.textContent="Choose your arrival and departure dates in the calendar.";return}{const m=minAt(selIn);if(Math.round((selOut-selIn)/864e5)<m){err.textContent="The minimum stay in this period is "+m+" nights: choose a departure at least "+m+" nights after arrival.";return}}
  if(!name||!/^\S+@\S+\.\S+$/.test(mail)){err.textContent="Please enter your name and a valid email.";return}
  err.textContent="";const a=APTX.find(x=>x.id===cApt);
  const txt=`Request Casa Mare e Sole (EN)\nApartment: ${a.name}\nDates: ${selIn.toLocaleDateString("en-GB")} – ${selOut.toLocaleDateString("en-GB")}\nGuests: ${$("#fGuests").value}\nName: ${name}\nEmail: ${mail}\nPhone: ${$("#fTel").value}\nMessage: ${$("#fMsg").value}`;

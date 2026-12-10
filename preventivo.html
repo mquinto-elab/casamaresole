@@ -199,7 +199,11 @@ function render(){
 $("#f").addEventListener("input",render);render();
 $("#copy").onclick=async()=>{try{await navigator.clipboard.writeText(state.L.msg(state));$("#copied").textContent=state.L.copied}catch(e){$("#copied").textContent="—"}};
 $("#pdf").onclick=()=>{const fn=`${state.L.doc}_CasaMareESole_${(state.name||"ospite").replace(/[^\p{L}\d]+/gu,"_")}_${state.fileDate}.pdf`;
- if(window.html2pdf){html2pdf().set({margin:0,filename:fn,image:{type:"jpeg",quality:.96},html2canvas:{scale:2,useCORS:true},pagebreak:{mode:[]},jsPDF:{unit:"px",format:[794,Math.max(1123,$("#doc").scrollHeight+4)],orientation:"portrait",hotfixes:["px_scaling"]},enableLinks:true}).from($("#doc")).save()}else window.print()};
+ if(window.html2pdf){const btn=$("#pdf"),bt=btn.textContent;btn.disabled=true;btn.textContent="…";
+  const box=document.createElement("div");box.style.cssText="position:fixed;left:0;top:0;width:794px;z-index:-1;opacity:0;pointer-events:none;background:#fff";
+  const cl=$("#doc").cloneNode(true);cl.removeAttribute("id");cl.style.cssText="box-shadow:none;margin:0;width:794px;transform:none";box.appendChild(cl);document.body.appendChild(box);
+  const sy=scrollY;scrollTo(0,0);const h=Math.max(1123,Math.ceil(cl.getBoundingClientRect().height)+4);
+  html2pdf().set({margin:0,filename:fn,image:{type:"jpeg",quality:.96},html2canvas:{scale:2,useCORS:true,scrollX:0,scrollY:0,x:0,y:0,windowWidth:794,windowHeight:h,width:794,height:h,backgroundColor:"#ffffff",onclone:d=>{const b=d.body.lastElementChild;if(b)b.style.opacity="1"}},pagebreak:{mode:[]},jsPDF:{unit:"px",format:[794,h],orientation:"portrait",hotfixes:["px_scaling"]},enableLinks:true}).from(cl).save().then(()=>{box.remove();scrollTo(0,sy);btn.disabled=false;btn.textContent=bt}).catch(()=>{box.remove();btn.disabled=false;btn.textContent=bt;window.print()})}else window.print()};
 </script>
 </body>
 </html>
