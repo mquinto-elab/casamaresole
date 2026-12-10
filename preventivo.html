@@ -24,6 +24,7 @@ textarea{min-height:60px}
 .btns{display:grid;gap:8px;margin-top:18px}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;border:1px solid var(--sea);background:var(--sea);color:#fff;font:500 12px Montserrat,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;text-decoration:none}
 .btn.ghost{background:#fff;color:var(--ink)}
+.ov{display:none;position:fixed;inset:0;background:rgba(40,38,30,.75);z-index:50;overflow:auto;padding:16px}.ov.show{display:block}.ovbox{background:#fff;max-width:820px;margin:0 auto;padding:14px}.ovbox img{width:100%;display:block;border:1px solid #ddd}.ovbox p{font:13px Montserrat,sans-serif;margin:12px 0}
 .warn{background:#fff4e5;border-left:3px solid #e0a040;padding:8px 10px;font-size:12px;margin-top:12px;display:none}
 .warn.show{display:block}
 .copied{font-size:12px;color:#2c7a4b;min-height:18px}
@@ -59,7 +60,7 @@ tr.disc td{color:#2c7a4b}
 .terms b{color:var(--ink);font-weight:500}
 .note{font-size:12.5px;background:var(--sand);padding:10px 14px;margin:0 0 14px;white-space:pre-wrap}
 .df{margin-top:auto;border-top:1px solid var(--line);padding:10px 0 26px;font-size:9.5px;color:var(--soft);display:flex;justify-content:space-between;gap:12px}
-@media(max-width:1100px){.app{grid-template-columns:1fr}.panel{position:static}.docwrap{overflow-x:auto}}
+@media(max-width:1100px){.app{grid-template-columns:1fr}.panel{position:static}.docwrap{overflow-x:hidden}}
 @media print{body{background:#fff}.panel{display:none}.app{display:block;padding:0}.doc{box-shadow:none;margin:0}}
 </style>
 </head>
@@ -71,7 +72,7 @@ tr.disc td{color:#2c7a4b}
   <label>Lingua del documento</label>
   <select id="lang"><option value="it">Italiano</option><option value="pl">Polski</option><option value="en">English</option></select>
   <label>Nome ospite</label><input id="name" autocomplete="off">
-  <div class="row"><div><label>Email</label><input id="email" type="email"></div><div><label>Telefono</label><input id="tel"></div></div>
+  <div class="row"><div><label>Email</label><input id="email" type="email" autocapitalize="off" autocorrect="off" spellcheck="false"></div><div><label>Telefono</label><input id="tel" type="tel"></div></div>
   <label>Appartamento</label>
   <select id="apt"><option value="cielo">Cielo (max 8)</option><option value="mare">Mare (max 5)</option><option value="both">Mare + Cielo (max 13)</option></select>
   <div class="row"><div><label>Arrivo</label><input id="in" type="date"></div><div><label>Partenza</label><input id="out" type="date"></div></div>
@@ -81,6 +82,7 @@ tr.disc td{color:#2c7a4b}
   <div class="warn" id="warn"></div>
   <div class="btns">
     <button class="btn" type="button" id="pdf">Scarica PDF</button>
+    <button class="btn" type="button" id="img">Salva come immagine</button>
     <button class="btn ghost" type="button" id="copy">Copia messaggio</button>
     <a class="btn ghost" id="wa" target="_blank" rel="noopener">Apri WhatsApp</a>
     <a class="btn ghost" id="mail">Apri email</a>
@@ -88,6 +90,7 @@ tr.disc td{color:#2c7a4b}
   <div class="copied" id="copied"></div>
 </form>
 
+<div class="ov" id="ov"><div class="ovbox"><img id="ovImg" alt="Preventivo"><p>Tieni premuto sull'immagine → «Salva in Foto» / «Salva immagine». Oppure:</p><div class="btns"><button class="btn" type="button" id="share">Condividi / Salva</button><a class="btn ghost" id="dl" download>Scarica JPG</a><button class="btn ghost" type="button" id="ovClose">Chiudi</button></div></div></div>
 <div class="docwrap"><div class="doc" id="doc"></div></div>
 </div>
 
@@ -197,13 +200,26 @@ function render(){
  $("#mail").href=`mailto:${encodeURIComponent($("#email").value)}?subject=${encodeURIComponent(L.subj(state))}&body=${encodeURIComponent(msg)}`;
 }
 $("#f").addEventListener("input",render);render();
+const fitDoc=()=>{const w=Math.min($("#doc").parentElement.clientWidth,document.documentElement.clientWidth-$("#doc").parentElement.getBoundingClientRect().left*2);$("#doc").style.zoom=w<794?(w/794).toFixed(4):""};addEventListener("resize",fitDoc);fitDoc();
 $("#copy").onclick=async()=>{try{await navigator.clipboard.writeText(state.L.msg(state));$("#copied").textContent=state.L.copied}catch(e){$("#copied").textContent="—"}};
-$("#pdf").onclick=()=>{const fn=`${state.L.doc}_CasaMareESole_${(state.name||"ospite").replace(/[^\p{L}\d]+/gu,"_")}_${state.fileDate}.pdf`;
- if(window.html2pdf){const btn=$("#pdf"),bt=btn.textContent;btn.disabled=true;btn.textContent="…";
-  const box=document.createElement("div");box.style.cssText="position:fixed;left:0;top:0;width:794px;z-index:-1;opacity:0;pointer-events:none;background:#fff";
-  const cl=$("#doc").cloneNode(true);cl.removeAttribute("id");cl.style.cssText="box-shadow:none;margin:0;width:794px;transform:none";box.appendChild(cl);document.body.appendChild(box);
-  const sy=scrollY;scrollTo(0,0);const h=Math.max(1123,Math.ceil(cl.getBoundingClientRect().height)+4);
-  html2pdf().set({margin:0,filename:fn,image:{type:"jpeg",quality:.96},html2canvas:{scale:2,useCORS:true,scrollX:0,scrollY:0,x:0,y:0,windowWidth:794,windowHeight:h,width:794,height:h,backgroundColor:"#ffffff",onclone:d=>{const b=d.body.lastElementChild;if(b)b.style.opacity="1"}},pagebreak:{mode:[]},jsPDF:{unit:"px",format:[794,h],orientation:"portrait",hotfixes:["px_scaling"]},enableLinks:true}).from(cl).save().then(()=>{box.remove();scrollTo(0,sy);btn.disabled=false;btn.textContent=bt}).catch(()=>{box.remove();btn.disabled=false;btn.textContent=bt;window.print()})}else window.print()};
+const fname=ext=>`${state.L.doc}_CasaMareESole_${(state.name||"ospite").replace(/[^\p{L}\d]+/gu,"_")}_${state.fileDate}.${ext}`;
+const cloneDoc=()=>{const box=document.createElement("div");box.style.cssText="position:fixed;left:0;top:0;width:794px;z-index:-1;opacity:0;pointer-events:none;background:#fff";
+ const cl=$("#doc").cloneNode(true);cl.removeAttribute("id");cl.style.cssText="box-shadow:none;margin:0;width:794px;transform:none;zoom:1";box.appendChild(cl);document.body.appendChild(box);
+ const sy=scrollY;scrollTo(0,0);const h=Math.max(1123,Math.ceil(cl.getBoundingClientRect().height)+4);
+ return {cl,h,done:()=>{box.remove();scrollTo(0,sy)}}};
+const h2c=h=>({scale:2,useCORS:true,scrollX:0,scrollY:0,x:0,y:0,windowWidth:794,windowHeight:h,width:794,height:h,backgroundColor:"#ffffff"});
+const busy=(b,on)=>{if(on){b.dataset.t=b.textContent;b.textContent="…";b.disabled=true}else{b.textContent=b.dataset.t;b.disabled=false}};
+$("#pdf").onclick=()=>{if(!window.html2pdf)return window.print();const b=$("#pdf");busy(b,1);const c=cloneDoc();
+ html2pdf().set({margin:0,filename:fname("pdf"),image:{type:"jpeg",quality:.96},html2canvas:h2c(c.h),pagebreak:{mode:[]},jsPDF:{unit:"px",format:[794,c.h],orientation:"portrait",hotfixes:["px_scaling"]},enableLinks:true}).from(c.cl).save()
+ .then(()=>{c.done();busy(b,0)}).catch(()=>{c.done();busy(b,0);window.print()})};
+let imgFile=null;
+$("#img").onclick=()=>{if(!window.html2pdf)return;const b=$("#img");busy(b,1);const c=cloneDoc();
+ html2pdf().set({margin:0,html2canvas:h2c(c.h),jsPDF:{unit:"px",format:[794,c.h],hotfixes:["px_scaling"]}}).from(c.cl).toCanvas().get("canvas").then(cv=>{c.done();busy(b,0);
+  const url=cv.toDataURL("image/jpeg",.92);$("#ovImg").src=url;$("#dl").href=url;$("#dl").download=fname("jpg");
+  cv.toBlob(bl=>{imgFile=new File([bl],fname("jpg"),{type:"image/jpeg"});$("#share").style.display=(navigator.canShare&&navigator.canShare({files:[imgFile]}))?"":"none"},"image/jpeg",.92);
+  $("#ov").classList.add("show")}).catch(()=>{c.done();busy(b,0)})};
+$("#share").onclick=async()=>{try{await navigator.share({files:[imgFile]})}catch(e){}};
+$("#ovClose").onclick=()=>$("#ov").classList.remove("show");
 </script>
 </body>
 </html>
